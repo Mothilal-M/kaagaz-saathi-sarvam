@@ -1,26 +1,51 @@
-# Submission text (draft)
+# Final submission (Dec 29)
 
-The organisers will share the final submission format on Discord before Dec 30. Adjust this to fit it. Luma lists the event as ending Dec 30 00:00 IST, so plan to submit by the evening of Dec 29.
+Sarvam shares the final submission form on Discord before Dec 30, so check `#community-buildathons` and the announcements on Dec 29. The event and the leaderboard close at 12 AM IST on Dec 30. Submit by the evening of Dec 29 to be safe.
+
+## Entry text
 
 **Project name:** Kaagaz Saathi
 
-**Tagline:** Point your phone at any bill or notice, hear what it means in your language, and ask questions by voice.
+**Tagline:** Photo any bill or notice, hear what it means in your language, and never miss its due date.
 
 **Track:** Stop Procrastinating ("an agent that gets everyday tasks done for you"). Second choice: Save More Money.
 
-**Sarvam products used:** Sarvam Vision (Document AI parse), Sarvam 105B, Mayura, Saaras v4, Bulbul v4 Flash.
+**Sarvam products used:** Document AI (Sarvam Vision), Sarvam 105B, Mayura, Saaras v4, Bulbul v4.
 
-**Description (about 150 words)**
+**Description (about 160 words)**
 
-Millions of Indians receive papers they can't fully read: electricity bills with disconnection notices, bank letters, municipal and court notices, school circulars. Kaagaz Saathi is a voice-first helper that explains them in 11 Indian languages.
+Millions of Indians get papers they can't fully read: electricity bills with disconnection notices, bank letters, municipal notices, school circulars. They put them aside, ask someone later, or miss the date. Kaagaz Saathi explains them in 11 Indian languages and keeps track of what is due.
 
-You photograph the paper. Sarvam Vision reads it, Sarvam 105B produces a summary card (amount, last date, what to do, warnings, scam check), Mayura translates it and Bulbul reads it aloud. Then you hold the mic and ask anything in any Indian language. Saaras v4 detects the language you spoke, a 10xGraph agent running on Sarvam 105B looks up the exact lines in the paper before it answers, and Bulbul replies in the same language. One tap adds a calendar reminder for the due date.
+You photograph the paper. Sarvam Vision reads it and Sarvam 105B finds what matters: amount, last date, steps, warnings and a scam check. Mayura puts the whole card in your language and Bulbul reads it aloud. Then hold the mic and ask anything in any Indian language: Saaras v4 detects the language, a 10xGraph agent on Sarvam 105B looks up the exact lines in the paper, and Bulbul answers in the language you spoke.
 
-It only explains: it never pays or signs anything, and it warns when a paper asks for an OTP or PIN.
+Every paper is saved in My papers with a countdown to its due date and a checklist. One tap adds a calendar reminder or sends the summary to family on WhatsApp. It only explains: it never pays or signs anything.
 
 **Links**
-* GitHub: (your public repo)
-* Demo video: (your video link)
-* Live demo: (optional)
+* GitHub: https://github.com/Mothilal-M/kaagaz-saathi-sarvam
+* Demo video: (your link)
+* Live link: (optional, see below)
 
 **Built by:** Mothilal M
+
+## Recording checklist (2 minutes, follow docs/DEMO_SCRIPT.md)
+
+1. `git pull`, set the key, start uvicorn, press Ctrl+F5 on the page. Try the sample once before recording.
+2. Use Brave at phone width (F12, then the phone icon, about 400 px), so it looks like the phone app.
+3. Record with Win+Alt+R, or OBS if you want your voice and the app audio together. Check that the app's voice is heard.
+4. Show, in order: the sample bill in Telugu with the voice playing, the safety badge, countdown and steps, one voice question in Telugu and one in Hindi, ticking a step and My papers, then switching the language to Hindi.
+5. Use only the sample bill or your own papers, and blur any real names or numbers.
+6. Upload to YouTube as Unlisted (or Google Drive with "anyone with the link"), then open the link in a private window to check it plays.
+
+## Leaderboard points still open (from the hackathon page)
+
+* Demo video: 10 points, and a README with setup steps adds 5 (the README already has them).
+* Final submission in: moves progress to Shipped, 50 points.
+* Product feedback form: 10 points once, with your registered email. Notes for it are below.
+* Live link anyone can open: 10 points. This needs the app hosted with your key, for example on Hugging Face Spaces with the key as a secret. It is optional, and it spends your credits when strangers use it.
+* A commit on Dec 29 adds a streak day.
+
+## Notes for the product feedback form (put them in your own words)
+
+* Mayura: the mode `modern-colloquial` leaves many English words in Hindi ("Amount pay करना है"), which is hard for older readers. The docs don't say what each mode does, and they give two different input limits (1000 and 2000 characters).
+* Document AI: the parse job is async. A short synchronous option for a single photo would make phone apps feel faster.
+* Docs: some of docs.sarvam.ai blocked automated fetches, so building from scripts needed workarounds.
