@@ -22,6 +22,7 @@ class MockSarvam:
         self.requests: list[httpx.Request] = []
         self.status_polls = 0
         self.reject_v4_speaker = False
+        self.reject_mode: str | None = None
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
@@ -46,6 +47,8 @@ class MockSarvam:
                 "request_id": "a", "transcript": "ఎప్పటిలోగా?", "language_code": "te-IN"})
         if path.endswith("/translate"):
             body = json.loads(request.content)
+            if self.reject_mode and body.get("mode") == self.reject_mode:
+                return httpx.Response(400, json={"error": {"message": "bad mode", "code": "invalid_request_error"}})
             return httpx.Response(200, json={
                 "request_id": "b", "translated_text": "T:" + body["input"],
                 "source_language_code": "en-IN"})
@@ -98,6 +101,16 @@ def test_translate_uses_mayura_and_skips_same_language():
     assert out == "T:Pay by Friday."
     body = json.loads(mock.requests[0].content)
     assert body["model"] == "mayura:v1" and body["target_language_code"] == "te-IN"
+    assert body["mode"] == "classic-colloquial"
+
+
+def test_translate_falls_back_when_style_is_refused(monkeypatch):
+    monkeypatch.setenv("KAAGAZ_TRANSLATE_MODE", "formal")
+    svc, mock = make()
+    mock.reject_mode = "formal"
+    assert asyncio.run(svc.translate("Pay.", "od-IN")) == "T:Pay."
+    modes = [json.loads(r.content)["mode"] for r in mock.requests]
+    assert modes == ["formal", "modern-colloquial"]
 
 
 def test_speak_uses_bulbul_v4_persona_and_falls_back_to_v3():

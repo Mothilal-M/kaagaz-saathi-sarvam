@@ -7,9 +7,9 @@ Record on a phone screen, or a laptop with the phone view (browser dev tools, 40
 
 **0:15 to 0:45, read a paper**
 1. Pick **తెలుగు · Telugu** as "My language".
-2. Tap **Try with a sample electricity bill** (or photograph a printed copy of `samples/sample_bill.png`).
-3. While it loads, say: "Sarvam Vision is reading the photo, Sarvam 105B is making the summary, Mayura translates it, and Bulbul reads it out."
-4. Let the Telugu summary play. Point at the card: amount, last date, the disconnection warning.
+2. Tap **Try a sample electricity bill** (or photograph a printed copy of `samples/sample_bill.png`).
+3. While the two steps tick, say: "Sarvam Vision is reading the photo, Sarvam 105B finds what matters, Mayura translates it, and Bulbul reads it out."
+4. Let the Telugu summary play. Point at the card: the safety badge, the amount, the last date with its countdown, and the steps in Telugu.
 
 **0:45 to 1:20, ask by voice**
 1. Hold the mic and ask in Telugu: "ఆలస్యంగా కడితే ఎంత కట్టాలి?" (How much if I pay late?)
@@ -18,7 +18,7 @@ Record on a phone screen, or a laptop with the phone view (browser dev tools, 40
 4. Say: "I didn't change any setting. Saaras detected Hindi, so the answer comes back in Hindi."
 
 **1:20 to 1:40, act on it**
-Tap **Add a reminder to my calendar**. Show the calendar entry for the day before the due date.
+Tick the first step. Tap **Remind me a day before** and show the calendar entry, then **Send to family on WhatsApp**. Scroll to **My papers**: "Every paper waits here with a countdown, so nothing gets put off." Switch the top language to Hindi to show the same paper explained again in seconds.
 
 **1:40 to 2:00, scam check and close**
 Upload a photo of a fake "KYC expired, share OTP" SMS screenshot that you write yourself. Show the red scam warning.

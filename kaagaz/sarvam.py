@@ -268,16 +268,26 @@ class SarvamServices:
     async def translate(self, text: str, target: str, source: str = "en-IN") -> str:
         if not text.strip() or target == source:
             return text
+        from sarvamai.core.api_error import ApiError
+
         out = []
         for chunk in split_text(text, TRANSLATE_CHUNK_CHARS):
-            response = await self.client.text.translate(
+            kwargs: dict[str, Any] = dict(
                 input=chunk,
                 source_language_code=source,
                 target_language_code=target,
                 model=config.TRANSLATE_MODEL,
-                mode="modern-colloquial",
                 numerals_format="international",
             )
+            try:
+                response = await self.client.text.translate(
+                    **kwargs, mode=config.translate_mode()
+                )
+            except ApiError as exc:
+                if exc.status_code != 400:
+                    raise
+                # Not every style is offered for every language pair; use the default one.
+                response = await self.client.text.translate(**kwargs, mode="modern-colloquial")
             out.append(response.translated_text)
         return " ".join(out)
 

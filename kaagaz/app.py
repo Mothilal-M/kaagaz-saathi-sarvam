@@ -6,6 +6,7 @@ Then open http://localhost:8000 on your phone or laptop.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import uuid
 from dataclasses import dataclass, field
@@ -36,11 +37,48 @@ class DocSession:
     created: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
+# Words on the screen, translated once per language with Mayura and then cached.
+UI_LABELS: dict[str, str] = {
+    "to_pay": "To pay",
+    "last_date": "Last date",
+    "what_to_do": "What to do",
+    "watch_out": "Watch out",
+    "safety_low": "Looks genuine",
+    "safety_medium": "Check before you pay",
+    "safety_high": "This may be a scam",
+    "scam_detail": "Never share an OTP or PIN. Check with the office directly.",
+    "days_left": "days left",
+    "due_today": "Due today",
+    "overdue": "Date has passed",
+    "ask_title": "Ask anything about this paper",
+    "ask_hint": "Hold the button and speak in any Indian language",
+    "type_question": "or type your question",
+    "ask": "Ask",
+    "play_again": "Play again",
+    "slower": "Slower",
+    "share": "Send to family on WhatsApp",
+    "reminder": "Remind me a day before",
+    "mark_done": "Mark as done",
+    "done": "Done",
+}
+
+QUICK_QUESTIONS = [
+    "When is the last date?",
+    "What happens if I am late?",
+    "Is this paper genuine?",
+    "How can I pay?",
+]
+
+
 def spoken_summary(card: dict[str, Any]) -> str:
     """Turn the summary card into a few sentences that read well aloud."""
-    parts = [f"This paper is: {card.get('document_type') or 'a document'}"]
+    kind = (card.get("document_type") or "document").strip()
+    if kind[:1].isupper() and not kind[:2].isupper():
+        kind = kind[0].lower() + kind[1:]  # "Electricity bill" -> "electricity bill"
+    article = "an" if kind[:1].lower() in "aeiou" else "a"
+    parts = [f"This is {article} {kind}"]
     if card.get("from_whom"):
-        parts[0] += f", from {card['from_whom']}"
+        parts[0] += f" from {card['from_whom']}"
     parts[0] += "."
     if card.get("one_line"):
         parts.append(card["one_line"])
@@ -104,6 +142,36 @@ def reminder_ics(card: dict[str, Any]) -> str | None:
     )
 
 
+async def translate_lines(
+    services: Services, lines: list[str], target: str, limit: int = 800
+) -> list[str]:
+    """Translate many short lines with few Mayura calls.
+
+    Lines are sent together, one per line. If the line count comes back different, the
+    lines of that batch are translated one by one, so a line never lands in the wrong place.
+    """
+    if not lines or target == "en-IN":
+        return list(lines)
+    batches: list[list[str]] = [[]]
+    size = 0
+    for line in lines:
+        if batches[-1] and size + len(line) + 1 > limit:
+            batches.append([])
+            size = 0
+        batches[-1].append(line)
+        size += len(line) + 1
+
+    async def run(batch: list[str]) -> list[str]:
+        out = (await services.translate("\n".join(batch), target, "en-IN")).split("\n")
+        out = [o.strip() for o in out if o.strip()]
+        if len(out) == len(batch):
+            return out
+        return [await services.translate(line, target, "en-IN") for line in batch]
+
+    results = await asyncio.gather(*(run(b) for b in batches))
+    return [line for batch in results for line in batch]
+
+
 async def demo_answer(*, question: str, document_text: str, language_name: str, **_: Any) -> str:
     return (
         f"({language_name}, demo answer) The last date is 3 January 2027. That is the due "
@@ -153,6 +221,14 @@ def create_app(services: Services | None = None, answerer: Answerer | None = Non
     async def index():
         return FileResponse(STATIC / "index.html")
 
+    @app.get("/manifest.webmanifest")
+    async def manifest():
+        return FileResponse(STATIC / "manifest.webmanifest", media_type="application/manifest+json")
+
+    @app.get("/icon.svg")
+    async def icon():
+        return FileResponse(STATIC / "icon.svg", media_type="image/svg+xml")
+
     @app.get("/api/health")
     async def health():
         return {
@@ -174,43 +250,98 @@ def create_app(services: Services | None = None, answerer: Answerer | None = Non
             for lang in config.LANGUAGES.values()
         ]
 
-    async def _process(data: bytes, filename: str, language: str, doc_language: str):
+    label_cache: dict[str, tuple[dict[str, str], list[str]]] = {}
+
+    async def _labels(code: str) -> tuple[dict[str, str], list[str]]:
+        if code not in label_cache:
+            keys = list(UI_LABELS)
+            lines = await translate_lines(
+                services, [UI_LABELS[k] for k in keys] + QUICK_QUESTIONS, code
+            )
+            label_cache[code] = (dict(zip(keys, lines)), lines[len(keys):])
+        return label_cache[code]
+
+    async def _explain(session: DocSession, language: str) -> dict[str, Any]:
+        """Mayura puts the card in the user's language and Bulbul reads it aloud."""
+        lang = config.get_language(language)
+        card = session.card
+        english = spoken_summary(card)
+        actions = card.get("actions") or []
+        warnings = card.get("warnings") or []
+        items = [card.get("document_type") or "Document", *actions, *warnings]
+        local, translated, (labels, questions) = await asyncio.gather(
+            services.translate(english, lang.code, "en-IN"),
+            translate_lines(services, items, lang.code),
+            _labels(lang.code),
+        )
+        audio = await services.speak(local, lang.code)
+        session.language = lang.code
+        return {
+            "language": lang.code,
+            "summary_english": english,
+            "summary_local": local,
+            "card_local": {
+                "document_type": translated[0],
+                "actions": translated[1 : 1 + len(actions)],
+                "warnings": translated[1 + len(actions) :],
+            },
+            "labels": labels,
+            "questions": questions,
+            "audio_b64": base64.b64encode(audio).decode(),
+        }
+
+    async def _process(
+        data: bytes, filename: str, language: str, doc_language: str, explain: bool = True
+    ):
         lang = config.get_language(language)
         doc_lang = config.get_language(doc_language or "en-IN")
         text = await services.read_document(data, filename, doc_lang.code)
         card = await services.summarize(text)
-        english = spoken_summary(card)
-        local = await services.translate(english, lang.code, "en-IN")
-        audio = await services.speak(local, lang.code)
-        doc_id = _remember(DocSession(text=text, card=card, language=lang.code))
-        return {
+        session = DocSession(text=text, card=card, language=lang.code)
+        doc_id = _remember(session)
+        result: dict[str, Any] = {
             "doc_id": doc_id,
             "language": lang.code,
             "card": card,
-            "summary_english": english,
-            "summary_local": local,
-            "audio_b64": base64.b64encode(audio).decode(),
             "has_reminder": bool(reminder_ics(card)),
             "document_text": text[:4000],
         }
+        if explain:
+            result.update(await _explain(session, lang.code))
+        return result
 
     @app.post("/api/documents")
     async def upload_document(
         file: UploadFile = File(...),
         language: str = Form(config.DEFAULT_LANGUAGE),
         doc_language: str = Form("en-IN"),
+        explain: bool = Form(True),
     ):
         data = await file.read(MAX_UPLOAD_BYTES + 1)
         if len(data) > MAX_UPLOAD_BYTES:
             raise HTTPException(413, "Please upload a file under 10 MB.")
         if not data:
             raise HTTPException(400, "The file is empty.")
-        return await _process(data, file.filename or "document", language, doc_language)
+        return await _process(
+            data, file.filename or "document", language, doc_language, explain
+        )
 
     @app.post("/api/sample")
-    async def sample_document(language: str = Form(config.DEFAULT_LANGUAGE)):
+    async def sample_document(
+        language: str = Form(config.DEFAULT_LANGUAGE), explain: bool = Form(True)
+    ):
         path = SAMPLES / "sample_bill.png"
-        return await _process(path.read_bytes(), path.name, language, "en-IN")
+        return await _process(path.read_bytes(), path.name, language, "en-IN", explain)
+
+    @app.post("/api/documents/{doc_id}/explain")
+    async def explain_document(doc_id: str, language: str = Form(config.DEFAULT_LANGUAGE)):
+        """Explain a paper that was already read, in any language, without reading it again."""
+        return await _explain(_get(doc_id), language)
+
+    @app.get("/api/labels")
+    async def labels(language: str = config.DEFAULT_LANGUAGE):
+        found, questions = await _labels(config.get_language(language).code)
+        return {"labels": found, "questions": questions}
 
     @app.post("/api/documents/{doc_id}/ask")
     async def ask_question(

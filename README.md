@@ -9,9 +9,13 @@ Millions of people in India get papers they can't fully read: an electricity bil
 1. **Snap or upload** a photo or PDF of the paper.
 2. **Sarvam Vision** reads it, including Indic scripts and tables.
 3. **Sarvam 105B** turns it into a summary card: what it is, who sent it, amount to pay, last date, what to do, warnings and a scam check.
-4. **Mayura** translates the summary into your language, and **Bulbul v4** reads it aloud.
+4. **Mayura** puts the whole card into your language, labels and steps included, and **Bulbul v4** reads it aloud. Switch the language and the same paper is explained again without reading it twice. Tap **Slower** to hear it at 0.8x.
 5. **Hold the mic and ask anything** ("What happens if I pay late?", "ఈ బిల్లు ఎప్పటిలోగా కట్టాలి?"). **Saaras v4** detects the language you spoke, a **10xGraph** agent on Sarvam 105B looks up the exact lines in the paper, and Bulbul answers in that same language.
-6. **Add a reminder** for the day before the due date with one tap (.ics calendar file).
+6. **Act on it.** Tick off each step, add a reminder for the day before the due date (.ics calendar file), or send the summary to family on WhatsApp.
+7. **My papers** keeps every paper you read on your phone, sorted by the nearest due date with a countdown, so nothing slips. It is stored in the browser only.
+8. **A safety badge** on every paper says whether it looks genuine, needs a check, or may be a scam.
+
+It works as an installable phone app (web app manifest) and follows the phone's dark mode.
 
 It explains papers. It never pays, signs or shares anything, and it warns when a paper asks for an OTP or PIN.
 

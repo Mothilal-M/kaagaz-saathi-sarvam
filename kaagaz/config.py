@@ -73,5 +73,15 @@ def tts_speaker(language: Language) -> str:
     return os.environ.get("KAAGAZ_TTS_SPEAKER", "").strip() or language.speaker
 
 
+def translate_mode() -> str:
+    """Mayura style. classic-colloquial keeps everyday words in the user's own language;
+    KAAGAZ_TRANSLATE_MODE can pick formal, modern-colloquial or code-mixed instead."""
+    mode = os.environ.get("KAAGAZ_TRANSLATE_MODE", "").strip()
+    return mode if mode in TRANSLATE_MODES else "classic-colloquial"
+
+
+TRANSLATE_MODES = {"formal", "modern-colloquial", "classic-colloquial", "code-mixed"}
+
+
 def demo_mode() -> bool:
     return os.environ.get("KAAGAZ_DEMO_MODE", "0").strip() in {"1", "true", "yes"}

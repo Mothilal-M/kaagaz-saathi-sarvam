@@ -1,0 +1,10 @@
+{
+  "name": "Kaagaz Saathi",
+  "short_name": "Kaagaz Saathi",
+  "description": "Photo any bill or notice and hear what it means in your language.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#0f5c4d",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

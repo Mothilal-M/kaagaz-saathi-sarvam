@@ -41,7 +41,14 @@ def test_upload_reads_summarizes_translates_and_speaks():
     assert data["summary_local"].startswith("[Telugu]")
     assert base64.b64decode(data["audio_b64"])
     assert data["has_reminder"] is True
-    assert fake.calls == ["read_document", "summarize", "translate", "speak"]
+    assert fake.calls[:2] == ["read_document", "summarize"]
+    assert fake.calls[-1] == "speak" and "translate" in fake.calls
+    # the whole card and the screen words come back in Telugu too
+    assert data["card_local"]["document_type"].startswith("[Telugu]")
+    assert len(data["card_local"]["actions"]) == 2
+    assert len(data["card_local"]["warnings"]) == 2
+    assert set(data["labels"]) >= {"to_pay", "last_date", "what_to_do", "safety_high"}
+    assert len(data["questions"]) == 4
 
 
 def test_sample_endpoint_works():
@@ -110,3 +117,61 @@ def test_spoken_summary_flags_scams():
         {"document_type": "SMS notice", "one_line": "Asks for OTP.", "scam_risk": "high"}
     )
     assert "scam" in text.lower()
+
+
+def test_read_first_then_explain_in_two_languages():
+    client, fake = make_client()
+    read = client.post("/api/sample", data={"language": "hi-IN", "explain": "false"}).json()
+    assert "summary_local" not in read and "audio_b64" not in read
+    assert fake.calls == ["read_document", "summarize"]
+    doc_id = read["doc_id"]
+    te = client.post(f"/api/documents/{doc_id}/explain", data={"language": "te-IN"}).json()
+    assert te["language"] == "te-IN" and te["summary_local"].startswith("[Telugu]")
+    en = client.post(f"/api/documents/{doc_id}/explain", data={"language": "en-IN"}).json()
+    assert en["summary_local"] == en["summary_english"]
+    assert en["labels"]["to_pay"] == "To pay"
+    assert fake.calls.count("read_document") == 1  # the paper is read only once
+
+
+def test_labels_are_cached_per_language():
+    client, fake = make_client()
+    first = client.get("/api/labels", params={"language": "ta-IN"}).json()
+    count = fake.calls.count("translate")
+    again = client.get("/api/labels", params={"language": "ta-IN"}).json()
+    assert first == again and fake.calls.count("translate") == count
+
+
+def test_translate_lines_falls_back_line_by_line():
+    import asyncio
+
+    from kaagaz.app import translate_lines
+
+    class Joiner:
+        def __init__(self):
+            self.inputs = []
+
+        async def translate(self, text, target, source="en-IN"):
+            self.inputs.append(text)
+            return "X " + text.replace("\n", " ")  # loses the line breaks
+
+    svc = Joiner()
+    out = asyncio.run(translate_lines(svc, ["One.", "Two.", "Three."], "hi-IN"))
+    assert out == ["X One.", "X Two.", "X Three."]
+    assert asyncio.run(translate_lines(svc, ["Same."], "en-IN")) == ["Same."]
+
+
+def test_install_files_are_served():
+    client, _ = make_client()
+    assert client.get("/manifest.webmanifest").json()["name"] == "Kaagaz Saathi"
+    assert "<svg" in client.get("/icon.svg").text
+
+
+def test_explain_unknown_document_is_404():
+    client, _ = make_client()
+    assert client.post("/api/documents/nope/explain", data={"language": "hi-IN"}).status_code == 404
+
+
+def test_spoken_summary_reads_naturally():
+    text = spoken_summary({"document_type": "Electricity bill", "from_whom": "Demo Power"})
+    assert text.startswith("This is an electricity bill from Demo Power.")
+    assert spoken_summary({"document_type": "TDS notice"}).startswith("This is a TDS notice.")

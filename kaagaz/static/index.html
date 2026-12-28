@@ -2,126 +2,297 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4d">
 <title>Kaagaz Saathi · understand any paper in your language</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
   :root {
-    --bg: #f6f3ee; --card: #ffffff; --ink: #1d1b18; --muted: #6b655c;
-    --brand: #0f5c4d; --brand-soft: #e3f0ec; --warn: #b3261e; --warn-soft: #fbe9e7;
-    --amber: #8a5a00; --amber-soft: #fff4d6; --radius: 18px;
+    --bg: #f6f3ee; --card: #ffffff; --ink: #1d1b18; --muted: #6b655c; --line: #e6e0d6;
+    --brand: #0f5c4d; --brand-ink: #ffffff; --brand-soft: #e3f0ec;
+    --warn: #b3261e; --warn-soft: #fbe9e7; --amber: #8a5a00; --amber-soft: #fff4d6;
+    --ok: #1e6b3a; --ok-soft: #e4f3e8; --radius: 20px; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 20px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12110f; --card: #1d1c19; --ink: #f2efe9; --muted: #a59e92; --line: #34312c;
+      --brand: #3fb59b; --brand-ink: #0b1a16; --brand-soft: #18322c;
+      --warn: #ff8a80; --warn-soft: #3a1d1b; --amber: #ffcf70; --amber-soft: #3a2f16;
+      --ok: #7fd89c; --ok-soft: #173222; --shadow: none;
+    }
   }
   * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans", "Segoe UI", sans-serif;
-         background: var(--bg); color: var(--ink); line-height: 1.5; }
-  main { max-width: 560px; margin: 0 auto; padding: 20px 16px 120px; }
-  header h1 { font-size: 28px; margin: 8px 0 0; letter-spacing: -0.5px; }
-  header p { margin: 4px 0 0; color: var(--muted); }
+         background: var(--bg); color: var(--ink); line-height: 1.55; }
+  main { max-width: 600px; margin: 0 auto; padding: 0 16px 80px; }
+  .topbar { position: sticky; top: 0; z-index: 5; background: var(--bg);
+            display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+  .topbar img { width: 36px; height: 36px; }
+  .topbar .name { font-weight: 700; font-size: 19px; letter-spacing: -.3px; flex: 1; }
+  .topbar select { width: auto; max-width: 50%; font-size: 15px; padding: 8px 10px; }
+  .hero h1 { font-size: 30px; line-height: 1.15; margin: 10px 0 6px; letter-spacing: -.6px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 16px; }
   .pill { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 99px;
-          background: var(--amber-soft); color: var(--amber); margin-top: 8px; }
-  .card { background: var(--card); border-radius: var(--radius); padding: 18px;
-          margin-top: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+          background: var(--amber-soft); color: var(--amber); margin-top: 10px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-top: 16px;
+          box-shadow: var(--shadow); border: 1px solid var(--line); }
   label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 6px; }
-  select, input[type=text] { width: 100%; font-size: 17px; padding: 12px; border-radius: 12px;
-          border: 1px solid #d8d2c8; background: #fff; color: var(--ink); }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  button { font: inherit; border: 0; border-radius: 14px; padding: 14px 16px; cursor: pointer; }
-  .primary { background: var(--brand); color: #fff; font-size: 18px; width: 100%; font-weight: 600; }
+  select, input[type=text] { width: 100%; font: inherit; font-size: 17px; padding: 12px; border-radius: 12px;
+          border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  button { font: inherit; border: 0; border-radius: 14px; padding: 14px 16px; cursor: pointer; color: inherit; }
+  button:disabled { opacity: .55; cursor: wait; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .primary { background: var(--brand); color: var(--brand-ink); font-size: 19px; width: 100%; font-weight: 650; padding: 18px; }
   .ghost { background: var(--brand-soft); color: var(--brand); width: 100%; font-weight: 600; }
+  .small { padding: 9px 12px; font-size: 15px; width: auto; border-radius: 12px; }
   .stack > * + * { margin-top: 10px; }
-  .status { margin-top: 12px; color: var(--muted); min-height: 1.5em; }
+  .inline { display: flex; gap: 8px; flex-wrap: wrap; }
+  .muted { color: var(--muted); }
   .error { color: var(--warn); }
-  h2 { font-size: 20px; margin: 0 0 6px; }
-  .big { font-size: 19px; }
-  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .fact { background: var(--brand-soft); border-radius: 12px; padding: 10px 12px; }
-  .fact b { display: block; font-size: 20px; }
-  .fact span { font-size: 13px; color: var(--muted); }
-  ul { padding-left: 20px; margin: 8px 0 0; }
-  .warn { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 10px 12px; margin-top: 12px; }
-  .scam { background: var(--warn); color: #fff; border-radius: 12px; padding: 12px; margin-top: 12px; font-weight: 600; }
+  .hidden { display: none !important; }
+  /* progress */
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { display: flex; gap: 12px; align-items: center; padding: 8px 0; color: var(--muted); }
+  .steps li .dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); flex: none;
+                   display: grid; place-items: center; font-size: 14px; }
+  .steps li.active { color: var(--ink); font-weight: 600; }
+  .steps li.active .dot { border-color: var(--brand); border-top-color: transparent; animation: spin .9s linear infinite; }
+  .steps li.done .dot { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+  .steps small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* result */
+  .titlebar { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  h2 { font-size: 22px; line-height: 1.25; margin: 0; }
+  .from { color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .badge { font-size: 13px; font-weight: 650; padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+  .badge.low { background: var(--ok-soft); color: var(--ok); }
+  .badge.medium { background: var(--amber-soft); color: var(--amber); }
+  .badge.high { background: var(--warn); color: #fff; }
+  .summary { font-size: 20px; line-height: 1.6; margin-top: 14px; }
+  .player { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+  .player button { flex: 1; }
+  .player .on { background: var(--brand); color: var(--brand-ink); }
+  .scam { background: var(--warn); color: #fff; border-radius: 14px; padding: 12px 14px; margin-top: 14px; font-weight: 600; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .fact { background: var(--brand-soft); border-radius: 14px; padding: 12px; }
+  .fact span { font-size: 13px; color: var(--muted); display: block; }
+  .fact b { display: block; font-size: 21px; line-height: 1.25; margin-top: 2px; }
+  .chip { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 99px;
+          background: var(--card); }
+  .chip.soon { color: var(--amber); } .chip.late { color: var(--warn); } .chip.ok { color: var(--ok); }
+  h3 { font-size: 16px; margin: 18px 0 6px; }
+  .todo { list-style: none; padding: 0; margin: 0; }
+  .todo li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 17px; }
+  .todo li:first-child { border-top: 0; }
+  .todo input { width: 22px; height: 22px; margin-top: 3px; accent-color: var(--brand); flex: none; }
+  .todo li.checked span { text-decoration: line-through; color: var(--muted); }
+  .warn { background: var(--warn-soft); color: var(--warn); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .buttons { display: grid; gap: 8px; margin-top: 16px; }
+  .buttons a { text-decoration: none; }
+  .wa { background: #25d366; color: #06301a; width: 100%; font-weight: 650; }
   details { margin-top: 12px; color: var(--muted); }
-  pre { white-space: pre-wrap; font-size: 13px; background: #faf8f4; padding: 10px; border-radius: 10px; }
-  .mic { width: 96px; height: 96px; border-radius: 50%; background: var(--brand); color: #fff;
-         font-size: 40px; display: block; margin: 8px auto; touch-action: none; user-select: none; }
+  summary { cursor: pointer; padding: 4px 0; }
+  pre { white-space: pre-wrap; font-size: 13px; background: var(--bg); padding: 10px; border-radius: 10px; }
+  /* ask */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
+  .chips button { flex: none; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; font-size: 15px; }
+  .mic { width: 104px; height: 104px; border-radius: 50%; background: var(--brand); color: var(--brand-ink);
+         font-size: 42px; display: block; margin: 12px auto 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .mic.rec { background: var(--warn); animation: pulse 1s infinite; }
   @keyframes pulse { 50% { transform: scale(1.07); } }
-  .hint { text-align: center; color: var(--muted); font-size: 14px; }
-  .bubble { border-radius: 14px; padding: 10px 14px; margin-top: 10px; }
-  .q { background: #efe9df; }
-  .a { background: var(--brand-soft); }
-  .hidden { display: none; }
-  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+  .hint { text-align: center; color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+  .typed { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+  .bubble { border-radius: 16px; padding: 10px 14px; margin-top: 10px; font-size: 17px; }
+  .q { background: var(--bg); margin-left: 40px; }
+  .a { background: var(--brand-soft); margin-right: 40px; }
+  .a button { margin-top: 6px; }
+  /* papers */
+  .paper { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .paper:first-child { border-top: 0; }
+  .paper .t { font-weight: 600; cursor: pointer; }
+  .paper .m { color: var(--muted); font-size: 14px; }
+  .paper.isdone .t { text-decoration: line-through; color: var(--muted); }
+  .paper .acts { grid-row: span 2; display: flex; gap: 6px; align-items: center; }
+  .iconbtn { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; font-size: 14px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 30px; }
   a { color: var(--brand); }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>📄 Kaagaz Saathi</h1>
-    <p>Photo any bill, notice or letter. Hear what it means in your language, and ask by voice.</p>
+  <div class="topbar">
+    <img src="/icon.svg" alt="">
+    <div class="name">Kaagaz Saathi</div>
+    <select id="lang" aria-label="My language"></select>
+  </div>
+
+  <section class="hero">
+    <h1>Any paper, explained in your language.</h1>
+    <p>Photo a bill, notice or letter. Hear what it means, what to do and by when. Then ask by voice.</p>
     <span id="mode" class="pill hidden">Demo mode: sample answers, no API calls</span>
-  </header>
+  </section>
 
   <section class="card stack" id="start">
-    <div class="row">
-      <div>
-        <label for="lang">My language</label>
-        <select id="lang"></select>
-      </div>
-      <div>
-        <label for="doclang">Paper is in</label>
-        <select id="doclang"></select>
-      </div>
-    </div>
     <input id="file" type="file" accept="image/*,application/pdf" capture="environment" class="hidden">
     <button class="primary" id="pick">📷 Take a photo or upload a PDF</button>
-    <button class="ghost" id="sample">Try with a sample electricity bill</button>
-    <div class="status" id="status"></div>
+    <button class="ghost" id="sample">Try a sample electricity bill</button>
+    <div class="inline muted" style="align-items:center">
+      <label for="doclang" style="margin:0">Paper is written in</label>
+      <select id="doclang" style="width:auto;flex:1;font-size:15px;padding:8px 10px"></select>
+    </div>
+    <div id="status" class="muted"></div>
+  </section>
+
+  <section class="card hidden" id="progress" aria-live="polite">
+    <ul class="steps">
+      <li id="step1"><span class="dot"></span><div>Reading the paper<small>Sarvam Vision reads it, Sarvam 105B finds what matters</small></div></li>
+      <li id="step2"><span class="dot"></span><div><span id="step2title">Explaining in your language</span><small>Mayura translates, Bulbul speaks it aloud</small></div></li>
+    </ul>
   </section>
 
   <section class="card hidden" id="result">
-    <h2 id="doctype"></h2>
-    <div class="big" id="local"></div>
-    <audio id="player" controls class="hidden" style="width:100%;margin-top:12px"></audio>
-    <div id="scam" class="scam hidden">⚠️ This may be a scam. Never share an OTP or PIN. Check with the office directly.</div>
+    <div class="titlebar">
+      <div><h2 id="doctype"></h2><div class="from" id="from"></div></div>
+      <span class="badge" id="badge"></span>
+    </div>
+    <div id="scam" class="scam hidden"></div>
+    <div class="summary" id="local"></div>
+    <audio id="player" class="hidden" preload="auto"></audio>
+    <div class="player">
+      <button class="ghost small" id="replay">▶ <span data-l="play_again">Play again</span></button>
+      <button class="ghost small" id="slow">🐢 <span data-l="slower">Slower</span></button>
+    </div>
     <div class="facts" id="facts"></div>
-    <div id="actions"></div>
+    <div id="todo"></div>
     <div id="warnings"></div>
-    <a id="reminder" class="hidden" download="kaagaz-reminder.ics"><button class="ghost" style="margin-top:12px">🔔 Add a reminder to my calendar</button></a>
+    <div class="buttons">
+      <button class="wa" id="share">💬 <span data-l="share">Send to family on WhatsApp</span></button>
+      <a id="reminder" class="hidden" download="kaagaz-reminder.ics"><button class="ghost">🔔 <span data-l="reminder">Remind me a day before</span></button></a>
+    </div>
     <details><summary>In English</summary><p id="english"></p></details>
     <details><summary>What Sarvam read from the paper</summary><pre id="doctext"></pre></details>
   </section>
 
   <section class="card hidden" id="askbox">
-    <h2>Ask anything about this paper</h2>
-    <p class="hint">Hold the button and speak in any Indian language</p>
+    <h2 data-l="ask_title">Ask anything about this paper</h2>
+    <div class="chips" id="quick"></div>
     <button class="mic" id="mic" aria-label="Hold to speak">🎙️</button>
-    <div class="row" style="grid-template-columns: 1fr auto; margin-top: 8px">
-      <input type="text" id="typed" placeholder="…or type your question">
-      <button class="ghost" id="send" style="width:auto">Ask</button>
+    <p class="hint" data-l="ask_hint">Hold the button and speak in any Indian language</p>
+    <div class="typed">
+      <input type="text" id="typed" placeholder="… or type your question">
+      <button class="ghost small" id="send" data-l="ask">Ask</button>
     </div>
     <div id="chat"></div>
-    <div class="status" id="askstatus"></div>
+    <div id="askstatus" class="muted" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card hidden" id="papers">
+    <h2>My papers</h2>
+    <p class="muted" id="papersum" style="margin:4px 0 8px"></p>
+    <div id="paperlist"></div>
   </section>
 
   <footer>Built with Sarvam AI (Vision, 105B, Mayura, Saaras, Bulbul) on 10xGraph.<br>
-    It explains papers. It never pays, signs or shares anything for you.</footer>
+    It explains papers. It never pays, signs or shares anything for you.<br>
+    Saved papers stay on this device only.</footer>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
-let docId = null;
+const STORE = "kaagaz-papers-v1";
+const RISK_EN = { low: "Looks genuine", medium: "Check before you pay", high: "This may be a scam" };
+let current = null;          // the paper on screen
+let labels = {};             // UI words in the chosen language
+let slow = false;
 
-function esc(s) { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; }
+const esc = (s) => { const d = document.createElement("div"); d.textContent = s ?? ""; return d.innerHTML; };
+const L = (key, fallback) => labels[key] || fallback;
 
-function play(b64) {
-  if (!b64) return;
-  const p = $("player");
-  p.src = "data:audio/mpeg;base64," + b64;
-  p.classList.remove("hidden");
-  p.play().catch(() => {});
+// ---------------------------------------------------------------- saved papers
+function loadPapers() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } }
+function savePapers(list) { localStorage.setItem(STORE, JSON.stringify(list.slice(0, 50))); }
+function upsertPaper(p) {
+  const list = loadPapers().filter(x => x.doc_id !== p.doc_id);
+  list.unshift(p); savePapers(list); renderPapers();
+}
+function updatePaper(docId, patch) {
+  const list = loadPapers();
+  const p = list.find(x => x.doc_id === docId);
+  if (p) { Object.assign(p, patch); savePapers(list); }
+  renderPapers();
 }
 
+function daysUntil(iso) {
+  if (!iso) return null;
+  const d = new Date(iso.slice(0, 10) + "T00:00:00");
+  if (isNaN(d)) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((d - today) / 86400000);
+}
+function prettyDate(iso, lang) {
+  const d = new Date((iso || "").slice(0, 10) + "T00:00:00");
+  if (isNaN(d)) return iso || "";
+  try { return d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }); }
+  catch { return d.toDateString(); }
+}
+function countdown(iso, words = labels) {
+  const n = daysUntil(iso);
+  if (n === null) return "";
+  if (n < 0) return `<span class="chip late">${esc(words.overdue || "Date has passed")}</span>`;
+  if (n === 0) return `<span class="chip late">${esc(words.due_today || "Due today")}</span>`;
+  return `<span class="chip ${n <= 7 ? "soon" : "ok"}">${n} ${esc(words.days_left || "days left")}</span>`;
+}
+
+function renderPapers() {
+  const list = loadPapers();
+  $("papers").classList.toggle("hidden", !list.length);
+  if (!list.length) return;
+  const due = (p) => daysUntil(p.card.due_date) ?? 9999;
+  list.sort((a, b) => (a.done - b.done) || (due(a) - due(b)));
+  const open = list.filter(p => !p.done);
+  const ahead = open.map(p => daysUntil(p.card.due_date)).filter(n => n !== null && n >= 0);
+  $("papersum").textContent = open.length
+    ? `${open.length} waiting for you` + (ahead.length ? ` · the next one is due in ${Math.min(...ahead)} days` : "")
+    : "All done. Nothing is waiting.";
+  $("paperlist").innerHTML = list.map(p => {
+    const title = p.card_local?.document_type || p.card.document_type || "Document";
+    const bits = [p.card.amount_due, p.card.due_date && prettyDate(p.card.due_date, p.language)].filter(Boolean).join(" · ");
+    return `<div class="paper ${p.done ? "isdone" : ""}">
+      <div class="t" data-open="${p.doc_id}">${esc(title)}</div>
+      <div class="acts">
+        <button class="iconbtn" data-done="${p.doc_id}" title="${p.done ? "Mark as not done" : "Mark as done"}">${p.done ? "↺" : "✓"}</button>
+        <button class="iconbtn" data-del="${p.doc_id}" title="Remove">✕</button>
+      </div>
+      <div class="m">${esc(bits)} ${p.done ? "" : countdown(p.card.due_date, p.labels || {})}</div>
+    </div>`;
+  }).join("");
+}
+$("paperlist").onclick = (e) => {
+  const t = e.target.closest("[data-open],[data-done],[data-del]");
+  if (!t) return;
+  const find = (id) => loadPapers().find(x => x.doc_id === id);
+  if (t.dataset.open) { const p = find(t.dataset.open); if (p) show(p, false); }
+  if (t.dataset.done) { const p = find(t.dataset.done); if (p) updatePaper(p.doc_id, { done: !p.done }); }
+  if (t.dataset.del) { savePapers(loadPapers().filter(x => x.doc_id !== t.dataset.del)); renderPapers(); }
+};
+
+// ---------------------------------------------------------------- audio
+function setAudio(b64) {
+  const p = $("player");
+  if (!b64) { p.removeAttribute("src"); p.load(); return; }
+  p.src = "data:audio/mpeg;base64," + b64;
+  p.playbackRate = slow ? 0.8 : 1;
+  p.play().catch(() => {});
+}
+$("replay").onclick = () => {
+  const p = $("player"); if (!p.getAttribute("src")) return;
+  p.currentTime = 0; p.playbackRate = slow ? 0.8 : 1; p.play().catch(() => {});
+};
+$("slow").onclick = () => { slow = !slow; $("slow").classList.toggle("on", slow); $("player").playbackRate = slow ? 0.8 : 1; };
+
+// ---------------------------------------------------------------- start
 async function init() {
   const [langs, health] = await Promise.all([
     fetch("/api/languages").then(r => r.json()),
@@ -132,84 +303,181 @@ async function init() {
     $("doclang").add(new Option(`${l.native} · ${l.name}`, l.code));
   }
   $("lang").value = localStorage.getItem("kaagaz-lang") || "hi-IN";
-  $("doclang").value = "en-IN";
+  $("doclang").value = localStorage.getItem("kaagaz-doclang") || "en-IN";
   if (health.mode === "demo") $("mode").classList.remove("hidden");
+  renderPapers();
 }
 
-$("lang").onchange = () => localStorage.setItem("kaagaz-lang", $("lang").value);
+$("lang").onchange = async () => {
+  localStorage.setItem("kaagaz-lang", $("lang").value);
+  if (current) await explain(current.doc_id, true);   // hear the same paper in the new language
+};
+$("doclang").onchange = () => localStorage.setItem("kaagaz-doclang", $("doclang").value);
 $("pick").onclick = () => $("file").click();
-$("file").onchange = () => { if ($("file").files[0]) upload($("file").files[0]); };
+$("file").onchange = () => { const f = $("file").files[0]; $("file").value = ""; if (f) upload(f); };
 $("sample").onclick = () => upload(null);
+
+function stepState(n, state) {
+  const li = $("step" + n); li.classList.remove("active", "done");
+  if (state) li.classList.add(state);
+  li.querySelector(".dot").textContent = state === "done" ? "✓" : "";
+}
+function busy(on) { $("pick").disabled = $("sample").disabled = $("lang").disabled = on; }
+function langName() { return $("lang").selectedOptions[0]?.textContent.split(" · ")[1] || "your language"; }
+
+async function post(url, fd) {
+  const r = await fetch(url, { method: "POST", body: fd });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+  return data;
+}
 
 async function upload(file) {
   const fd = new FormData();
   fd.append("language", $("lang").value);
   fd.append("doc_language", $("doclang").value);
+  fd.append("explain", "false");
   let url = "/api/sample";
   if (file) { fd.append("file", file); url = "/api/documents"; }
-  $("status").className = "status";
-  $("status").textContent = "Reading your paper… this can take up to a minute.";
-  $("pick").disabled = $("sample").disabled = true;
+  $("status").textContent = ""; $("status").className = "muted";
+  $("progress").classList.remove("hidden");
+  $("step2title").textContent = `Explaining in ${langName()}`;
+  stepState(1, "active"); stepState(2, null);
+  $("progress").scrollIntoView({ behavior: "smooth", block: "center" });
+  busy(true);
   try {
-    const r = await fetch(url, { method: "POST", body: fd });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Something went wrong.");
-    show(data);
-    $("status").textContent = "";
+    const read = await post(url, fd);
+    stepState(1, "done");
+    current = { ...read, done: false, checked: [], saved_at: new Date().toISOString() };
+    await explain(read.doc_id, false);
+    $("progress").classList.add("hidden");
   } catch (e) {
-    $("status").className = "status error";
+    $("progress").classList.add("hidden");
+    $("status").className = "error";
     $("status").textContent = e.message;
-  } finally {
-    $("pick").disabled = $("sample").disabled = false;
-  }
+  } finally { busy(false); }
 }
 
-function show(d) {
-  docId = d.doc_id;
-  const c = d.card;
-  $("doctype").textContent = `${c.document_type || "Document"}${c.from_whom ? " · " + c.from_whom : ""}`;
-  $("local").textContent = d.summary_local;
-  $("english").textContent = d.summary_english;
-  $("doctext").textContent = d.document_text;
-  $("scam").classList.toggle("hidden", c.scam_risk !== "high");
+async function explain(docId, fromLangChange) {
+  stepState(2, "active");
+  const fd = new FormData();
+  fd.append("language", $("lang").value);
+  if (fromLangChange) { $("askstatus").className = "muted"; $("askstatus").textContent = `Explaining in ${langName()}…`; busy(true); }
+  try {
+    const ex = await post(`/api/documents/${docId}/explain`, fd);
+    stepState(2, "done");
+    Object.assign(current, ex);
+    upsertPaper(stripAudio(current));
+    show(current, true);
+    if (fromLangChange) $("askstatus").textContent = "";
+  } catch (e) {
+    if (!fromLangChange) throw e;
+    $("askstatus").className = "error"; $("askstatus").textContent = e.message;
+  } finally { if (fromLangChange) busy(false); }
+}
+function stripAudio(p) { const { audio_b64, ...rest } = p; return rest; }
+
+// ---------------------------------------------------------------- show a paper
+function show(p, withAudio) {
+  current = p;
+  labels = p.labels || {};
+  document.querySelectorAll("[data-l]").forEach(el => {
+    if (!el.dataset.en) el.dataset.en = el.textContent;
+    el.textContent = L(el.dataset.l, el.dataset.en);
+  });
+  $("typed").placeholder = "… " + L("type_question", "or type your question");
+  const c = p.card, cl = p.card_local || {};
+  $("doctype").textContent = cl.document_type || c.document_type || "Document";
+  $("from").textContent = c.from_whom || "";
+  const risk = ["low", "medium", "high"].includes(c.scam_risk) ? c.scam_risk : "low";
+  $("badge").className = "badge " + risk;
+  $("badge").textContent = { low: "✅ ", medium: "❔ ", high: "⚠️ " }[risk] + L("safety_" + risk, RISK_EN[risk]);
+  $("scam").classList.toggle("hidden", risk !== "high");
+  $("scam").textContent = "⚠️ " + L("scam_detail", "Never share an OTP or PIN. Check with the office directly.");
+  $("local").textContent = p.summary_local || p.summary_english || "";
+  $("english").textContent = p.summary_english || "";
+  $("doctext").textContent = p.document_text || "";
+
   const facts = [];
-  if (c.amount_due) facts.push(`<div class="fact"><span>To pay</span><b>${esc(c.amount_due)}</b></div>`);
-  if (c.due_date) facts.push(`<div class="fact"><span>Last date</span><b>${esc(c.due_date)}</b></div>`);
+  if (c.amount_due) facts.push(`<div class="fact"><span>${esc(L("to_pay", "To pay"))}</span><b>${esc(c.amount_due)}</b></div>`);
+  if (c.due_date) facts.push(`<div class="fact"><span>${esc(L("last_date", "Last date"))}</span><b>${esc(prettyDate(c.due_date, p.language))}</b>${countdown(c.due_date)}</div>`);
   $("facts").innerHTML = facts.join("");
-  $("actions").innerHTML = c.actions?.length ? `<p><b>What to do</b></p><ul>${c.actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "";
-  $("warnings").innerHTML = (c.warnings || []).map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join("");
+
+  const pick = (local, en) => (local && local.length === (en || []).length ? local : en) || [];
+  const actions = pick(cl.actions, c.actions);
+  const checked = new Set(p.checked || []);
+  $("todo").innerHTML = actions.length ? `<h3>${esc(L("what_to_do", "What to do"))}</h3><ul class="todo">${
+    actions.map((a, i) => `<li class="${checked.has(i) ? "checked" : ""}"><input type="checkbox" data-i="${i}" ${checked.has(i) ? "checked" : ""} aria-label="${esc(L("done", "Done"))}"><span>${esc(a)}</span></li>`).join("")}</ul>` : "";
+  const warnings = pick(cl.warnings, c.warnings);
+  $("warnings").innerHTML = warnings.length
+    ? `<h3>${esc(L("watch_out", "Watch out"))}</h3>` + warnings.map(w => `<div class="warn">⚠️ ${esc(w)}</div>`).join("") : "";
+
   const rem = $("reminder");
-  rem.classList.toggle("hidden", !d.has_reminder);
-  rem.href = `/api/documents/${docId}/reminder.ics`;
+  rem.classList.toggle("hidden", !p.has_reminder);
+  rem.href = `/api/documents/${p.doc_id}/reminder.ics`;
+
+  $("quick").innerHTML = (p.questions || []).map(q => `<button>${esc(q)}</button>`).join("");
+  $("chat").innerHTML = "";
   $("result").classList.remove("hidden");
   $("askbox").classList.remove("hidden");
-  $("chat").innerHTML = "";
-  play(d.audio_b64);
+  setAudio(withAudio ? p.audio_b64 : null);
+  $("replay").disabled = !withAudio;
   $("result").scrollIntoView({ behavior: "smooth" });
 }
 
+$("todo").onchange = (e) => {
+  if (!current || e.target.type !== "checkbox") return;
+  const set = new Set(current.checked || []);
+  const i = Number(e.target.dataset.i);
+  e.target.checked ? set.add(i) : set.delete(i);
+  current.checked = [...set];
+  e.target.closest("li").classList.toggle("checked", e.target.checked);
+  const total = (current.card.actions || []).length;
+  current.done = total > 0 && set.size === total;
+  updatePaper(current.doc_id, { checked: current.checked, done: current.done });
+};
+
+$("share").onclick = () => {
+  if (!current) return;
+  const c = current.card, cl = current.card_local || {};
+  const lines = [
+    `📄 ${cl.document_type || c.document_type || "Document"}${c.from_whom ? " · " + c.from_whom : ""}`,
+    current.summary_local || current.summary_english || "",
+    c.amount_due ? `${L("to_pay", "To pay")}: ${c.amount_due}` : "",
+    c.due_date ? `${L("last_date", "Last date")}: ${prettyDate(c.due_date, current.language)}` : "",
+    "— Kaagaz Saathi",
+  ].filter(Boolean);
+  window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+};
+
+// ---------------------------------------------------------------- questions
 async function ask({ text, audio }) {
-  if (!docId) return;
+  if (!current) return;
   const fd = new FormData();
   fd.append("language", $("lang").value);
   if (text) fd.append("text", text);
   if (audio) fd.append("audio", audio, audio.type.includes("mp4") ? "question.m4a" : "question.webm");
-  $("askstatus").className = "status";
+  $("askstatus").className = "muted";
   $("askstatus").textContent = "Thinking…";
   try {
-    const r = await fetch(`/api/documents/${docId}/ask`, { method: "POST", body: fd });
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Something went wrong.");
+    const data = await post(`/api/documents/${current.doc_id}/ask`, fd);
+    const id = "ans" + Date.now();
     $("chat").insertAdjacentHTML("beforeend",
-      `<div class="bubble q">🗣️ ${esc(data.question)}</div><div class="bubble a">${esc(data.answer)}</div>`);
-    play(data.audio_b64);
+      `<div class="bubble q">🗣️ ${esc(data.question)}</div>
+       <div class="bubble a">${esc(data.answer)}<br><button class="iconbtn" id="${id}">▶ ${esc(L("play_again", "Play again"))}</button></div>`);
+    const b64 = data.audio_b64;
+    $(id).onclick = () => setAudio(b64);
+    setAudio(b64);
+    $("replay").disabled = false;
     $("askstatus").textContent = "";
+    $(id).scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (e) {
-    $("askstatus").className = "status error";
+    $("askstatus").className = "error";
     $("askstatus").textContent = e.message;
   }
 }
-
+$("quick").onclick = (e) => { const b = e.target.closest("button"); if (b) ask({ text: b.textContent }); };
 $("send").onclick = () => { const t = $("typed").value.trim(); if (t) { $("typed").value = ""; ask({ text: t }); } };
 $("typed").onkeydown = (e) => { if (e.key === "Enter") $("send").click(); };
 
@@ -232,9 +500,10 @@ async function startRec(e) {
     };
     rec.start();
     $("mic").classList.add("rec");
+    if (navigator.vibrate) navigator.vibrate(30);
     stopTimer = setTimeout(stopRec, 28000); // REST speech-to-text takes clips under 30 s
   } catch (err) {
-    $("askstatus").className = "status error";
+    $("askstatus").className = "error";
     $("askstatus").textContent = "Microphone not available. You can type instead.";
   }
 }
@@ -242,6 +511,7 @@ function stopRec() { clearTimeout(stopTimer); if (rec && rec.state === "recordin
 $("mic").addEventListener("pointerdown", startRec);
 $("mic").addEventListener("pointerup", stopRec);
 $("mic").addEventListener("pointerleave", stopRec);
+$("mic").addEventListener("contextmenu", (e) => e.preventDefault());
 
 init();
 </script>
