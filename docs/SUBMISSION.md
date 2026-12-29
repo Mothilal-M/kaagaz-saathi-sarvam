@@ -1,6 +1,8 @@
 # Final submission (Dec 29)
 
-Sarvam shares the final submission form on Discord before Dec 30, so check `#community-buildathons` and the announcements on Dec 29. The event and the leaderboard close at 12 AM IST on Dec 30. Submit by the evening of Dec 29 to be safe.
+The form link is in Sarvam's mail "Final submissions are open. Ship it!" (Dec 29). The deadline is **Dec 29, 11:59 PM IST**. Sarvam asks for: every member's name and email, one track, a demo video of about 2 minutes (the problem, your solution and it working), a public repo with a README (what it does, how to run it, which Sarvam products), no keys in the code, and a live link only if deployed. Open every link in a private window before you submit.
+
+**Team:** solo, Mothilal M, with the email you registered on Luma.
 
 ## Entry text
 
@@ -23,7 +25,7 @@ Every paper is saved in My papers with a countdown to its due date and a checkli
 **Links**
 * GitHub: https://github.com/Mothilal-M/kaagaz-saathi-sarvam
 * Demo video: (your link)
-* Live link: (optional, see below)
+* Live link: leave empty unless you deploy it
 
 **Built by:** Mothilal M
 

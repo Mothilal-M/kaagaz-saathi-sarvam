@@ -61,9 +61,20 @@ export $(grep -v '^#' .env | xargs)
 uvicorn kaagaz.app:app --host 0.0.0.0 --port 8000
 ```
 
+On Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process Bypass
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:SARVAM_API_KEY = Read-Host "Sarvam key"
+uvicorn kaagaz.app:app --port 8000
+```
+
 Open http://localhost:8000. To try it from your phone on the same Wi-Fi, open `http://<your-laptop-ip>:8000` (the microphone needs HTTPS or localhost, so for phone voice use a tunnel such as `cloudflared tunnel --url http://localhost:8000`).
 
-* `SARVAM_API_KEY` is read only from the environment. Get one from the Sarvam dashboard.
+* `SARVAM_API_KEY` is read only from the environment, never from code. Create one on Sarvam's Indus platform (indus.sarvam.ai).
 * `KAAGAZ_DEMO_MODE=1` runs the whole app with canned answers and no API calls, for UI work. Without a key the app also starts in demo mode and shows a banner.
 
 ## Tests
@@ -73,13 +84,12 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-23 tests, no network needed: the API end to end with a fake Sarvam backend, the exact requests sent to each Sarvam endpoint (against a mock of `api.sarvam.ai`), and the 10xGraph tool loop against a mock chat endpoint.
+31 tests, no network needed: the API end to end with a fake Sarvam backend, the exact requests sent to each Sarvam endpoint (against a mock of `api.sarvam.ai`), and the 10xGraph tool loop against a mock chat endpoint.
 
 ## Roadmap
 
 * WhatsApp bot: forward a photo, get a voice note back.
 * Streaming TTS for faster first audio.
-* "Explain to my parent" mode: send the spoken summary to a family member.
 * Sarvam Document AI **Extract** for fixed forms such as fee receipts and ration card slips.
 
 ## License
